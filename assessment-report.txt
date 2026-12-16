@@ -1,0 +1,199 @@
+# CYBERSECURITY WEB APPLICATION ASSESSMENT REPORT
+
+## 1. Project Overview
+
+**Project Title:** Cybersecurity Assessment of a Web Application  
+**Target Application:** OWASP Juice Shop  
+**Assessment Type:** Local Web Application Security Assessment  
+**Operating System:** Zorin OS 18.2  
+**Testing Environment:** Docker  
+**Target URL:** http://127.0.0.1:3000  
+**Assessment Scope:** Localhost only
+
+## 2. Objective
+
+The objective of this project was to understand and perform basic cybersecurity testing on a deliberately vulnerable web application.
+
+The assessment focused on network reconnaissance, HTTP inspection, packet analysis, security headers, SQL Injection, and Cross-Site Scripting (XSS).
+
+## 3. Tools Used
+
+- Nmap – Network reconnaissance and port scanning.
+- Wireshark – Network traffic capture and analysis.
+- Docker – Running the vulnerable web application.
+- OWASP Juice Shop – Intentionally vulnerable testing application.
+- cURL – HTTP request and response inspection.
+- Firefox Developer Tools – Inspecting HTTP requests and response headers.
+- Linux Terminal – Executing system and network commands.
+
+## 4. Assessment Methodology
+
+### 4.1 Environment Setup
+
+Installed Docker Engine and deployed OWASP Juice Shop in a local Docker container.
+
+The application was accessed through:
+
+http://127.0.0.1:3000
+
+The Docker container was configured to bind to the local loopback interface.
+
+### 4.2 Network Reconnaissance
+
+Commands used:
+
+- `nmap -sV -p 3000 localhost`
+- `ss -tuln | grep 3000`
+
+**Observation:**
+
+- TCP port 3000 was open.
+- The application was listening on the local machine.
+- The application responded successfully to network requests.
+
+### 4.3 HTTP Response Inspection
+
+Command used:
+
+`curl -I http://127.0.0.1:3000`
+
+**Observation:**
+
+The application returned an HTTP 200 OK response.
+
+This indicated that the server successfully processed the request.
+
+### 4.4 Security Header Inspection
+
+Inspected HTTP response headers using cURL and Firefox Developer Tools.
+
+**Observed headers:**
+- X-Content-Type-Options
+- X-Frame-Options
+
+**Additional observations:**
+- Content-Security-Policy was not observed.
+- Strict-Transport-Security was not observed during the local HTTP test.
+
+**Analysis:**
+
+The absence of Content-Security-Policy warrants further investigation. Strict-Transport-Security is intended for HTTPS connections, so its absence during this HTTP-only test is not sufficient evidence of a security vulnerability.
+
+### 4.5 Network Traffic Analysis
+
+Used Wireshark to capture traffic on the loopback interface.
+
+Display filter:
+
+`tcp.port == 3000`
+
+Generated application traffic using cURL.
+
+**Observations:**
+- Successfully captured TCP traffic.
+- Identified HTTP communication.
+- Observed destination port 3000.
+
+This demonstrated how network traffic can be monitored and analysed using Wireshark.
+
+### 4.6 SQL Injection Testing
+
+Tested the login functionality using the following input in the email field:
+
+`' OR 1=1--`
+
+**Observation:**
+
+The application accepted the input and successfully authenticated the session into the administrator account.
+
+**Security Impact:**
+
+This demonstrated an SQL Injection vulnerability that allowed authentication bypass.
+
+Potential consequences include:
+- Unauthorised account access.
+- Administrative privilege abuse.
+- Exposure of sensitive database information.
+- Unauthorised modification of application data.
+
+**Recommended Remediation:**
+
+- Use parameterised SQL queries.
+- Avoid dynamically concatenating untrusted input into SQL statements.
+- Apply server-side input validation.
+- Use database accounts with minimum required privileges.
+
+Testing was performed exclusively against the intentionally vulnerable local OWASP Juice Shop application. The test demonstrated an authentication bypass that granted access to the administrator account.
+
+### 4.7 Cross-Site Scripting (XSS) Testing
+
+Tested the search functionality using the following benign test input:
+
+`<script>alert('XSS Test')</script>`
+
+**Observation:**
+
+- No JavaScript alert appeared.
+- The input was displayed as ordinary text.
+- No script execution was observed.
+
+**Analysis:**
+
+XSS was not demonstrated through this particular test. This does not establish that the entire application is protected against XSS.
+
+Further testing of other input locations and rendering contexts would be necessary.
+
+## 5. Findings Summary
+
+| Area | Finding | Result |
+|---|---|---|
+| Network scanning | Port 3000 open | Observed |
+| HTTP inspection | HTTP 200 OK | Observed |
+| Security headers | CSP not observed | Further investigation needed |
+| Packet analysis | HTTP traffic captured | Successful |
+| SQL Injection | Administrator authentication bypass | Confirmed |
+| XSS | No script execution in tested input | Not demonstrated |
+
+## 6. Recommendations
+
+1. Implement parameterised SQL queries to prevent SQL Injection.
+2. Apply strict input handling and context-aware output encoding.ff
+3. Consider implementing an appropriate Content Security Policy.
+4. Use HTTPS with properly configured TLS in production environments.
+5. Follow the principle of least privilege for database accounts.
+6. Perform regular vulnerability assessments.
+7. Monitor application logs for suspicious activity.
+8. Conduct additional security testing before deploying applications.
+
+## 7. Limitations
+
+- Testing was restricted to a local OWASP Juice Shop environment.
+- Only selected application functionalities were tested.
+- The XSS assessment involved one test input and was not comprehensive.
+- No complete production security audit was performed.
+- No definitive CVSS score was assigned.
+
+## 8. Conclusion
+
+This project provided practical experience in basic web application security assessment.
+
+I successfully used Nmap for network reconnaissance, Wireshark for packet analysis, cURL for HTTP inspection, and OWASP Juice Shop for vulnerability testing.
+
+The most significant finding was a confirmed SQL Injection vulnerability that allowed authentication bypass and access to the administrator account.
+
+The project improved my understanding of network security, Linux commands, HTTP communication, vulnerability assessment, SQL Injection, and XSS.
+
+**Project Status:** Completed – Basic Practical Assessment.
+
+## 9. Evidence and Supporting Files
+
+The following evidence was collected during the assessment:
+
+- Nmap service scan of the local application.
+- HTTP response header inspection using cURL.
+- Wireshark packet capture of local application traffic.
+- Manual SQL Injection testing results.
+- Manual XSS testing results.
+
+The original packet capture is retained locally and is not included in the public repository to avoid accidental exposure of sensitive traffic data.
+
